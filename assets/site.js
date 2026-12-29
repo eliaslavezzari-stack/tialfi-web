@@ -1,13 +1,16 @@
 (function () {
   var root = document.documentElement;
 
-  function setLang(lang) {
+  function setLang(lang, remember) {
     if (lang !== "de" && lang !== "en") lang = "en";
     root.setAttribute("data-lang", lang);
     root.lang = lang;
     var title = root.getAttribute("data-title-" + lang);
     if (title) document.title = title;
-    try { localStorage.setItem("tialfi-lang", lang); } catch (e) {}
+    // Only stored when the visitor picks a language, never automatically.
+    if (remember) { try { localStorage.setItem("tialfi-lang", lang); } catch (e) {} }
+    var labelled = document.querySelectorAll("[data-label-en]");
+    for (var a = 0; a < labelled.length; a++) labelled[a].setAttribute("aria-label", labelled[a].getAttribute("data-label-" + lang));
     var buttons = document.querySelectorAll(".lang button");
     for (var i = 0; i < buttons.length; i++) {
       buttons[i].setAttribute("aria-pressed", buttons[i].getAttribute("data-set-lang") === lang ? "true" : "false");
@@ -20,7 +23,7 @@
 
   document.addEventListener("click", function (e) {
     var btn = e.target.closest ? e.target.closest("[data-set-lang]") : null;
-    if (btn) setLang(btn.getAttribute("data-set-lang"));
+    if (btn) setLang(btn.getAttribute("data-set-lang"), true);
   });
 
   document.addEventListener("DOMContentLoaded", function () {
